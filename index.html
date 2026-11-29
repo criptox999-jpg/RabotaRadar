@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RabotaRadar — ИИ Поиск Работы</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #182132;
+      --border: #25324a;
+      --text: #f3f6fb;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-2: #f59e0b;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --amber-bg: rgba(245, 158, 11, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 90px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(145deg, #151e30, #0f1522);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge-live {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .vip-banner {
+      margin-top: 10px;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vip-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fcd34d;
+    }
+
+    .vip-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-vip {
+      background: var(--accent-2);
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-vip.active {
+      background: var(--green);
+      color: #062117;
+    }
+
+    /* Filters */
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .country-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .country-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .slider-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .slider-val {
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .role-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border-color: var(--accent);
+    }
+
+    /* Job Cards */
+    .job-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .job-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .match-pill {
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .job-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+    }
+
+    .job-salary {
+      font-size: 15px;
+      font-weight: 800;
+      color: #34d399;
+      margin-bottom: 6px;
+    }
+
+    .job-loc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .ai-reason {
+      background: var(--card-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .ai-reason strong {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #60a5fa;
+      margin-bottom: 3px;
+    }
+
+    .locked-box {
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .phone-mask {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pay {
+      width: 100%;
+      background: var(--accent-2);
+      color: #111;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .unlocked-box {
+      background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .phone-open {
+      font-size: 16px;
+      font-weight: 800;
+      color: #6ee7b7;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-sec {
+      flex: 1;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .pitch-box {
+      background: rgba(11, 15, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal h3 {
+      margin: 0 0 6px 0;
+      font-size: 17px;
+    }
+
+    .modal p {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .calc-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .calc-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .calc-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="logo">RR</div>
+          <div>
+            <div class="brand-title">RabotaRadar</div>
+            <div class="brand-sub">ИИ отсеивает спам и находит прямые номера</div>
+          </div>
+        </div>
+        <div class="badge-live">● 120 ★ / номер</div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label">Открыто контактов</div>
+          <div class="stat-val" id="openedCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ваш чистый доход (Fragment)</div>
+          <div class="stat-val" id="netEarnings" style="color:#34d399;">$0.00 (0 ֏)</div>
+        </div>
+      </div>
+
+      <div class="vip-banner">
+        <div>
+          <div class="vip-title">VIP Безлимит на 30 дней — 390 ★</div>
+          <div class="vip-desc">Все прямые номера без лимитов (~$5.07 / ~1 830 ֏ вам)</div>
+        </div>
+        <button class="btn-vip" id="vipBtn" onclick="openVipModal()">Купить</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="country-tabs" id="countryTabs">
+        <button class="tab active" data-country="ALL" onclick="setCountry('ALL')">🌍 Все страны</button>
+        <button class="tab" data-country="AM" onclick="setCountry('AM')">🇦🇲 Армения</button>
+        <button class="tab" data-country="RU" onclick="setCountry('RU')">🇷🇺 Россия</button>
+        <button class="tab" data-country="BY" onclick="setCountry('BY')">🇧🇾 Беларусь</button>
+        <button class="tab" data-country="KZ" onclick="setCountry('KZ')">🇰🇿 Казахстан</button>
+      </div>
+
+      <div class="slider-wrap">
+        <div class="slider-top">
+          <span>Минимальная зарплата:</span>
+          <span class="slider-val" id="salaryLabel">Любая</span>
+        </div>
+        <input type="range" id="salarySlider" min="0" max="100" value="0" oninput="onSliderChange()" />
+      </div>
+
+      <div class="role-row" id="roleChips">
+        <button class="chip active" data-role="ALL" onclick="setRole('ALL')">Все сферы</button>
+        <button class="chip" data-role="Стройка" onclick="setRole('Стройка')">Стройка</button>
+        <button class="chip" data-role="Авто и логистика" onclick="setRole('Авто и логистика')">Авто и логистика</button>
+        <button class="chip" data-role="Продажи и офис" onclick="setRole('Продажи и офис')">Продажи и офис</button>
+        <button class="chip" data-role="IT и удалёнка" onclick="setRole('IT и удалёнка')">IT и удалёнка</button>
+      </div>
+    </div>
+
+    <div id="jobsList"></div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal">
+      <h3 id="modalTitle">Оплата через Telegram Stars</h3>
+      <p id="modalSubtitle">Прямой номер работодателя откроется сразу после подтверждения оплаты.</p>
+      <div class="calc-box">
+        <div class="calc-line">
+          <span>Спишется у соискателя:</span>
+          <strong id="modalStars">120 ★</strong>
+        </div>
+        <div class="calc-line">
+          <span>Примерно для клиента:</span>
+          <span id="modalClientCost">~$2.40 (~870 ֏)</span>
+        </div>
+        <div class="calc-line">
+          <span>Ваш чистый вывод ($0.013/★):</span>
+          <strong id="modalNet" style="color:#34d399;">$1.56 (~560 ֏)</strong>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="btn-sec" onclick="closeModal()">Отмена</button>
+        <button class="btn-pay" style="flex:1.5;" id="confirmPayBtn" onclick="confirmPayment()">Оплатить в Stars</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STAR_PAYOUT_USD = 0.013;
+    const AMD_RATE = 361;
+
+    const JOBS = [
+      {
+        id: 1,
+        country: "AM",
+        source: "List.am • 7 мин назад",
+        match: "96% совпадение",
+        title: "Прораб / Старший мастер на жилой объект",
+        salaryText: "450 000 ֏ / мес",
+        usdValue: 1245,
+        loc: "Ереван, Аван • График 6/1",
+        role: "Стройка",
+        reason: "ИИ проверил объявление: прямой застройщик, указан конкретный объект и график, агентств нет.",
+        phone: "+374 91 48-22-19",
+        pitch: "Здравствуйте! Увидел вашу вакансию прораба в Аване. Имею практический опыт ведения строительных работ и контроля сроков, готов выйти на объект в ближайшее время. Когда удобно созвониться?"
+      },
+      {
+        id: 2,
+        country: "AM",
+        source: "Telegram «Работа Ереван» • 19 мин назад",
+        match: "92% совпадение",
+        title: "Водитель-экспедитор на авто компании (кат. B/C)",
+        salaryText: "320 000 ֏ / мес",
+        usdValue: 886,
+        loc: "Ереван, Шенгавит • График 5/2",
+        role: "Авто и логистика",
+        reason: "Прямой склад поставщика продуктов. Отсеяны объявления с арендой авто за свой счёт.",
+        phone: "+374 55 73-91-04",
+        pitch: "Добрый день! По вакансии водителя-экспедитора в Шенгавите: права категорий B/C, хорошо знаю город и трассы, готов к собеседованию сегодня."
+      },
+      {
+        id: 3,
+        country: "AM",
+        source: "Staff.am • 34 мин назад",
+        match: "89% совпадение",
+        title: "Менеджер по работе с клиентами (рус/арм)",
+        salaryText: "280 000 ֏ + бонусы",
+        usdValue: 775,
+        loc: "Ереван, Центр • Офис",
+        role: "Продажи и офис",
+        reason: "Подтверждён прямой работодатель — логистическая компания, без холодных звонков по скрипту.",
+        phone: "+374 77 15-64-82",
+        pitch: "Здравствуйте! Заинтересовала вакансия менеджера по работе с клиентами в центре Еревана. Свободно общаюсь на русском и армянском, готов обсудить детали."
+      },
+      {
+        id: 4,
+        country: "RU",
+        source: "HH.ru • 5 мин назад",
+        match: "97% совпадение",
+        title: "Руководитель строительного участка (КР/АР)",
+        salaryText: "180 000 ₽ / мес",
+        usdValue: 1950,
+        loc: "Москва, Новая Москва • 5/2",
+        role: "Стройка",
+        reason: "Прямой подрядчик без кадровых агентств, чёткая вилка оклада и официальное оформление.",
+        phone: "+7 916 540-88-12",
+        pitch: "Здравствуйте! Увидел вакансию руководителя строительного участка. Опыт управления бригадами и закрытия этапов работ есть, готов пройти собеседование."
+      },
+      {
+        id: 5,
+        country: "RU",
+        source: "Telegram «Вакансии МСК/РФ» • 14 мин назад",
+        match: "91% совпадение",
+        title: "Водитель категории CE на межгород",
+        salaryText: "210 000 ₽ / мес",
+        usdValue: 2275,
+        loc: "Московская обл., Подольск • Вахта",
+        role: "Авто и логистика",
+        reason: "Собственный парк тягачей, оплата простоев и суточных прописана напрямую.",
+        phone: "+7 925 319-47-60",
+        pitch: "Добрый день! По вакансии водителя CE на межгород: опыт дальних рейсов, аккуратное отношение к технике. Готов обсудить условия работы."
+      },
+      {
+        id: 6,
+        country: "RU",
+        source: "HH.ru • 28 мин назад",
+        match: "90% совпадение",
+        title: "Оператор / модератор CRM и поддержки",
+        salaryText: "85 000 ₽ / мес",
+        usdValue: 920,
+        loc: "Удалённо • Сменный график",
+        role: "IT и удалёнка",
+        reason: "ИИ отфильтровал «сетевой маркетинг» и «сборы за обучение» — реальный штатный найм.",
+        phone: "+7 903 774-21-55",
+        pitch: "Здравствуйте! Откликаюсь на вакансию оператора CRM на удалёнке. Быстро разбираюсь в интерфейсах и таблицах, готов приступить после тестового."
+      },
+      {
+        id: 7,
+        country: "RU",
+        source: "Авито Работа • 41 мин назад",
+        match: "88% совпадение",
+        title: "Менеджер оптовых продаж стройматериалов",
+        salaryText: "130 000 ₽ + %",
+        usdValue: 1410,
+        loc: "Санкт-Петербург • Офис / гибрид",
+        role: "Продажи и офис",
+        reason: "Прямой поставщик отделочных и строительных материалов, тёплая база клиентов.",
+        phone: "+7 981 602-93-41",
+        pitch: "Добрый день! Интересует позиция менеджера оптовых продаж в СПб. Понимаю специфику строительного рынка и умею доводить сделки до оплаты."
+      },
+      {
+        id: 8,
+        country: "BY",
+        source: "Rabota.by • 11 мин назад",
+        match: "94% совпадение",
+        title: "Прораб общестроительных работ",
+        salaryText: "3 400 Br / мес",
+        usdValue: 1040,
+        loc: "Минск • Полный день",
+        role: "Стройка",
+        reason: "Прямой заказчик строительства коммерческих помещений в Минске, без посредников.",
+        phone: "+375 29 641-78-20",
+        pitch: "Здравствуйте! Увидел вакансию прораба в Минске. Есть опыт организации работ на площадке и контроля качества, готов пообщаться по телефону."
+      },
+      {
+        id: 9,
+        country: "BY",
+        source: "Telegram «Работа Минск» • 25 мин назад",
+        match: "89% совпадение",
+        title: "Логист / координатор доставок",
+        salaryText: "2 300 Br / мес",
+        usdValue: 705,
+        loc: "Минск, Фрунзенский р-н • Офис",
+        role: "Авто и логистика",
+        reason: "Транспортно-экспедиционная компания, прямой номер руководителя отдела логистики.",
+        phone: "+375 33 812-55-09",
+        pitch: "Добрый день! Заинтересовала вакансия логиста в Минске. Умею оперативно выстраивать маршруты и держать связь с водителями и клиентами."
+      },
+      {
+        id: 10,
+        country: "BY",
+        source: "Rabota.by • 47 мин назад",
+        match: "87% совпадение",
+        title: "Специалист по сопровождению клиентов",
+        salaryText: "2 100 Br / мес",
+        usdValue: 640,
+        loc: "Гродно / Удалённо • 5/2",
+        role: "Продажи и офис",
+        reason: "Проверенный работодатель с прозрачным окладом и без скрытых комиссий.",
+        phone: "+375 44 590-14-38",
+        pitch: "Здравствуйте! По вакансии специалиста по сопровождению клиентов: внимателен к деталям и срокам, готов обсудить задачи на созвоне."
+      },
+      {
+        id: 11,
+        country: "KZ",
+        source: "HH.kz • 9 мин назад",
+        match: "95% совпадение",
+        title: "Начальник участка / прораб монолитных работ",
+        salaryText: "650 000 ₸ / мес",
+        usdValue: 1320,
+        loc: "Алматы • Объект в городе",
+        role: "Стройка",
+        reason: "Прямая строительная компания в Алматы, указан реальный бюджет и формат работы.",
+        phone: "+7 701 488-29-71",
+        pitch: "Здравствуйте! Увидел вакансию по монолитным работам в Алматы. Имею опыт руководства бригадами на объекте, готов выйти на встречу."
+      },
+      {
+        id: 12,
+        country: "KZ",
+        source: "Telegram «Работа Алматы / Астана» • 22 мин назад",
+        match: "91% совпадение",
+        title: "Водитель-курьер на служебном авто",
+        salaryText: "420 000 ₸ / мес",
+        usdValue: 850,
+        loc: "Астана, Есильский р-н • График 5/2",
+        role: "Авто и логистика",
+        reason: "Автомобиль и топливо предоставляет компания, без залогов и скрытых удержаний.",
+        phone: "+7 777 615-30-84",
+        pitch: "Добрый день! По вакансии водителя-курьера в Астане: хорошо ориентируюсь в городе, пунктуален, готов приступить к работе."
+      },
+      {
+        id: 13,
+        country: "KZ",
+        source: "HH.kz • 36 мин назад",
+        match: "90% совпадение",
+        title: "Менеджер по продажам B2B",
+        salaryText: "520 000 ₸ + %",
+        usdValue: 1055,
+        loc: "Алматы • Офис / гибрид",
+        role: "Продажи и офис",
+        reason: "Прямой работодатель в сфере бизнес-услуг, понятная система мотивации.",
+        phone: "+7 705 923-67-18",
+        pitch: "Здравствуйте! Откликаюсь на вакансию менеджера B2B в Алматы. Уверенно веду переговоры и закрываю сделки, буду рад созвону."
+      },
+      {
+        id: 14,
+        country: "KZ",
+        source: "Telegram «Удалёнка СНГ» • 50 мин назад",
+        match: "93% совпадение",
+        title: "Специалист по настройке и ведению таблиц / CRM",
+        salaryText: "480 000 ₸ / мес",
+        usdValue: 975,
+        loc: "Удалённо • Гибкий график",
+        role: "IT и удалёнка",
+        reason: "Реальный проект с регулярными выплатами, без тестовых «на халяву».",
+        phone: "+7 708 341-92-05",
+        pitch: "Здравствуйте! Заинтересовала удалённая вакансия по работе с таблицами и CRM. Готов быстро подключиться к задачам и показать примеры."
+      }
+    ];
+
+    const SLIDER_CONFIG = {
+      ALL: { max: 2500, step: 100, format: v => v === 0 ? "Любая" : `от $${v} / мес` },
+      AM:  { max: 800000, step: 25000, format: v => v === 0 ? "Любая" : `от ${v.toLocaleString("ru-RU")} ֏` },
+      RU:  { max: 300000, step: 10000, format: v => v === 0 ? "Любая" : `от ${v.toLocaleString("ru-RU")} ₽` },
+      BY:  { max: 5000, step: 250, format: v => v === 0 ? "Любая" : `от ${v.toLocaleString("ru-RU")} Br` },
+      KZ:  { max: 1000000, step: 50000, format: v => v === 0 ? "Любая" : `от ${v.toLocaleString("ru-RU")} ₸` }
+    };
+
+    let state = {
+      country: "ALL",
+      role: "ALL",
+      sliderVal: 0,
+      openedIds: [],
+      vipActive: false,
+      pendingAction: null // { type: 'job' | 'vip', jobId?: number, stars: number }
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function toApproxUsd(country, rawVal) {
+      if (country === "ALL") return rawVal;
+      if (country === "AM") return rawVal / AMD_RATE;
+      if (country === "RU") return rawVal / 92;
+      if (country === "BY") return rawVal / 3.27;
+      if (country === "KZ") return rawVal / 492;
+      return rawVal;
+    }
+
+    function setCountry(country) {
+      state.country = country;
+      document.querySelectorAll("#countryTabs .tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.country === country);
+      });
+      const cfg = SLIDER_CONFIG[country];
+      const slider = document.getElementById("salarySlider");
+      slider.max = cfg.max;
+      slider.step = cfg.step;
+      slider.value = 0;
+      state.sliderVal = 0;
+      updateSliderLabel();
+      renderJobs();
+    }
+
+    function setRole(role) {
+      state.role = role;
+      document.querySelectorAll("#roleChips .chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.role === role);
+      });
+      renderJobs();
+    }
+
+    function onSliderChange() {
+      state.sliderVal = Number(document.getElementById("salarySlider").value);
+      updateSliderLabel();
+      renderJobs();
+    }
+
+    function updateSliderLabel() {
+      const cfg = SLIDER_CONFIG[state.country];
+      document.getElementById("salaryLabel").textContent = cfg.format(state.sliderVal);
+    }
+
+    function updateHeaderStats() {
+      const count = state.vipActive ? JOBS.length : state.openedIds.length;
+      const earnedStars = state.vipActive
+        ? 390 + state.openedIds.length * 120
+        : state.openedIds.length * 120;
+      const usd = (earnedStars * STAR_PAYOUT_USD).toFixed(2);
+      const amd = Math.round(earnedStars * STAR_PAYOUT_USD * AMD_RATE).toLocaleString("ru-RU");
+
+      document.getElementById("openedCount").textContent = count;
+      document.getElementById("netEarnings").textContent = `$${usd} (${amd} ֏)`;
+
+      const vipBtn = document.getElementById("vipBtn");
+      if (state.vipActive) {
+        vipBtn.textContent = "VIP Активен";
+        vipBtn.classList.add("active");
+      } else {
+        vipBtn.textContent = "390 ★";
+        vipBtn.classList.remove("active");
+      }
+    }
+
+    function openJobModal(jobId) {
+      const job = JOBS.find(j => j.id === jobId);
+      if (!job) return;
+      state.pendingAction = { type: "job", jobId, stars: 120 };
+      document.getElementById("modalTitle").textContent = "Открыть номер — 120 ★";
+      document.getElementById("modalSubtitle").textContent = `${job.title} (${job.loc})`;
+      fillModalCalc(120);
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function openVipModal() {
+      if (state.vipActive) {
+        showToast("VIP Безлимит на 30 дней уже активен");
+        return;
+      }
+      state.pendingAction = { type: "vip", stars: 390 };
+      document.getElementById("modalTitle").textContent = "VIP Безлимит 30 дней — 390 ★";
+      document.getElementById("modalSubtitle").textContent = "Мгновенный доступ ко всем прямым номерам и откликам ИИ.";
+      fillModalCalc(390);
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function fillModalCalc(stars) {
+      const clientUsd = (stars * 0.02).toFixed(2);
+      const clientAmd = Math.round(stars * 0.02 * AMD_RATE).toLocaleString("ru-RU");
+      const netUsd = (stars * STAR_PAYOUT_USD).toFixed(2);
+      const netAmd = Math.round(stars * STAR_PAYOUT_USD * AMD_RATE).toLocaleString("ru-RU");
+
+      document.getElementById("modalStars").textContent = `${stars} ★`;
+      document.getElementById("modalClientCost").textContent = `~$${clientUsd} (~${clientAmd} ֏)`;
+      document.getElementById("modalNet").textContent = `$${netUsd} (~${netAmd} ֏)`;
+    }
+
+    function closeModal() {
+      document.getElementById("payModal").classList.remove("open");
+      state.pendingAction = null;
+    }
+
+    function applyUnlockedAction() {
+      const act = state.pendingAction;
+      if (!act) return;
+
+      if (act.type === "vip") {
+        state.vipActive = true;
+        showToast("VIP Безлимит активирован (390 ★)");
+      } else if (act.type === "job") {
+        if (!state.openedIds.includes(act.jobId)) {
+          state.openedIds.push(act.jobId);
+        }
+        showToast("Контакт открыт (120 ★)");
+      }
+
+      closeModal();
+      updateHeaderStats();
+      renderJobs();
+    }
+
+    function confirmPayment() {
+      if (!state.pendingAction) return;
+      // В боевом режиме после подключения бэкенда на Cloudflare Worker
+      // сюда подставляется реальный invoice_link от вашего бота (tg.openInvoice(invoiceUrl, ...))
+      if (tg && typeof tg.openInvoice === "function" && window.INVOICE_URL) {
+        tg.openInvoice(window.INVOICE_URL, status => {
+          if (status === "paid") {
+            applyUnlockedAction();
+          } else {
+            showToast("Оплата не завершена");
+          }
+        });
+      } else {
+        applyUnlockedAction();
+      }
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} скопирован`));
+      } else {
+        showToast(`${label}: ${text}`);
+      }
+    }
+
+    function renderJobs() {
+      const minUsd = toApproxUsd(state.country, state.sliderVal);
+      const filtered = JOBS.filter(job => {
+        if (state.country !== "ALL" && job.country !== state.country) return false;
+        if (state.role !== "ALL" && job.role !== state.role) return false;
+        if (job.usdValue < minUsd) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById("jobsList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">По выбранным фильтрам вакансий пока нет.<br/>Снизьте минимальную зарплату или смените страну.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(job => {
+        const isOpen = state.vipActive || state.openedIds.includes(job.id);
+        const cleanPhoneDigits = job.phone.replace(/[^+\d]/g, "");
+
+        const contactBlock = isOpen
+          ? `
+            <div class="unlocked-box">
+              <div class="phone-open">📞 ${job.phone}</div>
+              <div class="btn-row">
+                <a class="btn-sec" href="tel:${cleanPhoneDigits}">Позвонить</a>
+                <button class="btn-sec" onclick="copyText('${job.phone}', 'Номер')">Копировать</button>
+              </div>
+              <div class="pitch-box">
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Готовый отклик от ИИ:</div>
+                <div>${job.pitch}</div>
+                <button class="btn-sec" style="width:100%;margin-top:8px;" onclick="copyText(${JSON.stringify(job.pitch)}, 'Текст отклика')">Скопировать текст</button>
+              </div>
+            </div>
+          `
+          : `
+            <div class="locked-box">
+              <div class="phone-mask">🔒 ${job.phone.slice(0, 8)} •••-••-••</div>
+              <button class="btn-pay" onclick="openJobModal(${job.id})">Открыть телефон — 120 ★</button>
+            </div>
+          `;
+
+        return `
+          <div class="job-card">
+            <div class="job-meta">
+              <span>${job.source}</span>
+              <span class="match-pill">${job.match}</span>
+            </div>
+            <h2 class="job-title">${job.title}</h2>
+            <div class="job-salary">${job.salaryText}</div>
+            <div class="job-loc">📍 ${job.loc}</div>
+            <div class="ai-reason">
+              <strong>Почему ИИ отобрал</strong>
+              ${job.reason}
+            </div>
+            ${contactBlock}
+          </div>
+        `;
+      }).join("");
+    }
+
+    updateSliderLabel();
+    updateHeaderStats();
+    renderJobs();
+  </script>
+</body>
+</html>
